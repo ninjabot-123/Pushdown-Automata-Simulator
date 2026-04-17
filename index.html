@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDA Simulator — Pushdown Automata Visualizer</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/games.css" />
+</head>
+
+<body>
+  <div id="app">
+
+    <!-- ── Header ─────────────────────────────────────────────────────────── -->
+    <header id="header">
+      <div class="logo-group">
+        <div class="logo">PDA<em>sim</em></div>
+        <div class="logo-sub">Pushdown Automata Visualizer</div>
+      </div>
+      <nav id="top-nav">
+        <button class="nav-tab" data-tab="builder" style="--tab-color:#00e5ff"><span class="nav-icon">✦</span> Builder</button>
+        <button class="nav-tab" data-tab="theory" style="--tab-color:#ff9500"><span class="nav-icon">∑</span> Theory</button>
+        <button class="nav-tab active" data-tab="simulator" style="--tab-color:#3d9fff"><span class="nav-icon">⬡</span> Simulate</button>
+        <button class="nav-tab" data-tab="custom-sim" style="--tab-color:#bf5af2"><span class="nav-icon">◈</span> Custom</button>
+        <button class="nav-tab" data-tab="examples" style="--tab-color:#00ff88"><span class="nav-icon">❖</span> Examples</button>
+        <button class="nav-tab" data-tab="quiz" style="--tab-color:#ffd700"><span class="nav-icon">⚡</span> Quiz</button>
+        <button class="nav-tab" data-tab="games" style="--tab-color:#ff3333"><span class="nav-icon">🧪</span> Fun</button>
+      </nav>
+      <div class="header-spacer"></div>
+      <button id="btn-present" title="Presentation Mode">⛶ Focus</button>
+    </header>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TAB: SIMULATOR (Examples)                                            -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div id="tab-simulator" class="tab-content active">
+
+      <!-- Sub-nav: example picker + options -->
+      <div id="example-bar">
+        <span class="example-bar-label">Automaton:</span>
+        <button class="ex-btn active" data-ex="anbn" data-sim="sim">aⁿbⁿ</button>
+        <button class="ex-btn" data-ex="anb2n" data-sim="sim">aⁿb²ⁿ</button>
+        <button class="ex-btn" data-ex="anb3n" data-sim="sim">aⁿb³ⁿ</button>
+        <button class="ex-btn" data-ex="palindrome" data-sim="sim">Palindromes</button>
+        <button class="ex-btn" data-ex="ambiguous" data-sim="sim">Ambiguous</button>
+        <button class="ex-btn" data-ex="brackets" data-sim="sim">Brackets</button>
+        <button class="ex-btn" data-ex="generated" data-sim="sim">Generator</button>
+        <span class="ex-bar-divider">|</span>
+        <button class="ex-btn ex-btn-regular" data-ex-mode="regular">Ω Regular</button>
+
+        <div class="preset-loader">
+          <select id="lang-preset">
+            <option value="">— Quick Load —</option>
+            <option value="anbn">aⁿbⁿ</option>
+            <option value="anb2n">aⁿb²ⁿ</option>
+            <option value="anb3n">aⁿb³ⁿ</option>
+            <option value="palindrome">Palindromes</option>
+            <option value="ambiguous">Ambiguous</option>
+            <option value="brackets">Brackets</option>
+            <option value="generated">Generated</option>
+          </select>
+          <button id="btn-load-preset" class="btn btn-ghost btn-xs">Go →</button>
+        </div>
+      </div>
+
+      <!-- Palindrome variant bar -->
+      <div id="palindrome-variant-bar" style="display:none;">
+        <span class="example-bar-label">Variant:</span>
+        <button class="pv-btn active" data-variant="even">Even — wwᴿ</button>
+        <button class="pv-btn" data-variant="odd">Odd — wxwᴿ</button>
+      </div>
+
+      <!-- Generator bar (visible when generated is active) -->
+      <div id="generator-bar" style="display:none;">
+        <div class="gen-subtab-bar">
+          <button class="gen-subtab active" data-gentab="two">2-Symbol</button>
+          <button class="gen-subtab" data-gentab="three">3-Symbol</button>
+        </div>
+
+        <!-- 2-symbol panel -->
+        <div class="gen-panel active" id="gen-panel-two">
+          <span class="exec-bar-label">⚙ L = {</span>
+          <select id="gen-sym1" class="exec-select gen-sym-sel">
+            <option value="a" selected>a</option>
+            <option value="b">b</option>
+            <option value="c">c</option>
+          </select>
+          <sup><input id="gen-sym1-mult" type="number" class="gen-mult" value="1" min="1" max="9" /></sup>
+          <span class="gen-label">ⁿ ·</span>
+          <select id="gen-sym2" class="exec-select gen-sym-sel">
+            <option value="a">a</option>
+            <option value="b" selected>b</option>
+            <option value="c">c</option>
+          </select>
+          <sup><input id="gen-sym2-mult" type="number" class="gen-mult" value="1" min="1" max="9" /></sup>
+          <span class="gen-label">ⁿ | n≥1 }</span>
+          <span id="gen-preview" class="gen-preview">L = { aⁿ bⁿ | n ≥ 1 }</span>
+          <button id="btn-gen-apply" class="btn btn-ghost btn-xs gen-apply-btn">▶ Generate</button>
+        </div>
+
+        <!-- 3-symbol panel -->
+        <div class="gen-panel" id="gen-panel-three">
+          <div class="gen3-pattern-row">
+            <span class="exec-bar-label">Pattern:</span>
+            <button class="gen3-pat-btn active" data-pat="ordered">s₁ⁿ · s₂ⁿ · s₃ⁿ &nbsp;<span
+                class="gen3-pat-eg">(aⁿbⁿcⁿ type)</span></button>
+            <button class="gen3-pat-btn" data-pat="wrap">s₁ⁿ · s₂ᵐ · s₁ⁿ &nbsp;<span class="gen3-pat-eg">(aⁿbᵐaⁿ
+                type)</span></button>
+          </div>
+
+          <!-- ordered: s1^(p·n)  s2^(q·n)  s3^(r·n) -->
+          <div class="gen3-sub active" id="gen3-sub-ordered">
+            <span class="exec-bar-label">⚙ L = {</span>
+            <select id="gen3-sym1" class="exec-select gen-sym-sel">
+              <option value="a" selected>a</option>
+              <option value="b">b</option>
+              <option value="c">c</option>
+              <option value="x">x</option>
+              <option value="y">y</option>
+            </select>
+            <sup><input id="gen3-p" type="number" class="gen-mult" value="1" min="1" max="9" /></sup>
+            <span class="gen-label">ⁿ ·</span>
+            <select id="gen3-sym2" class="exec-select gen-sym-sel">
+              <option value="a">a</option>
+              <option value="b" selected>b</option>
+              <option value="c">c</option>
+              <option value="x">x</option>
+              <option value="y">y</option>
+            </select>
+            <sup>
+              <input id="gen3-q-n" type="number" class="gen-mult" value="1" min="1" max="9" title="exponent n-coeff" />
+              <span class="gen-label" style="font-size:10px;">n</span>
+              <span class="gen-label">+</span>
+              <input id="gen3-q-m" type="number" class="gen-mult" value="0" min="0" max="9" title="exponent m-coeff" />
+              <span class="gen-label" style="font-size:10px;">m</span>
+            </sup>
+            <span class="gen-label">·</span>
+            <select id="gen3-sym3" class="exec-select gen-sym-sel">
+              <option value="a">a</option>
+              <option value="b">b</option>
+              <option value="c" selected>c</option>
+              <option value="x">x</option>
+              <option value="y">y</option>
+            </select>
+            <sup><input id="gen3-r" type="number" class="gen-mult" value="1" min="1" max="9" /></sup>
+            <span class="gen-label">ⁿ | n≥1 }</span>
+            <span id="gen3-preview" class="gen-preview">L = { aⁿ bⁿ cⁿ }</span>
+            <button id="btn-gen3-apply" class="btn btn-ghost btn-xs gen-apply-btn">▶ Generate</button>
+          </div>
+
+          <!-- wrap: s1^(p·n)  s2^(q·m)  s1^(p·n)  — same outer symbol, free middle -->
+          <div class="gen3-sub" id="gen3-sub-wrap">
+            <span class="exec-bar-label">⚙ L = {</span>
+            <select id="gen3w-sym1" class="exec-select gen-sym-sel">
+              <option value="a" selected>a</option>
+              <option value="b">b</option>
+              <option value="c">c</option>
+              <option value="x">x</option>
+              <option value="y">y</option>
+            </select>
+            <sup><input id="gen3w-p" type="number" class="gen-mult" value="1" min="1" max="9" /></sup>
+            <span class="gen-label">ⁿ ·</span>
+            <select id="gen3w-sym2" class="exec-select gen-sym-sel">
+              <option value="a">a</option>
+              <option value="b" selected>b</option>
+              <option value="c">c</option>
+              <option value="x">x</option>
+              <option value="y">y</option>
+            </select>
+            <sup><input id="gen3w-q" type="number" class="gen-mult" value="1" min="1" max="9" /></sup>
+            <span class="gen-label">ᵐ ·</span>
+            <select id="gen3w-sym1b" class="exec-select gen-sym-sel" disabled style="opacity:.5;">
+              <option value="a" selected>a</option>
+              <option value="b">b</option>
+              <option value="c">c</option>
+            </select>
+            <sup><span class="gen-label" style="font-size:11px;color:var(--cyan);">ⁿ</span></sup>
+            <span class="gen-label"> | n,m≥1 }</span>
+            <span id="gen3w-preview" class="gen-preview">L = { aⁿ bᵐ aⁿ }</span>
+            <button id="btn-gen3w-apply" class="btn btn-ghost btn-xs gen-apply-btn">▶ Generate</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Execution options bar -->
+      <div id="exec-options-bar">
+        <span class="exec-bar-label">Acceptance:</span>
+        <select id="accept-mode" class="exec-select">
+          <option value="finalState">Final State</option>
+          <option value="emptyStack">Empty Stack</option>
+        </select>
+        <span class="exec-bar-label" style="margin-left:14px;">Mode:</span>
+        <select id="exec-mode" class="exec-select">
+          <option value="auto">Auto-detect</option>
+          <option value="dpda">Force DPDA</option>
+          <option value="npda">Force NPDA</option>
+        </select>
+        <span class="exec-bar-label" style="margin-left:14px;">Branching:</span>
+        <select id="branch-mode" class="exec-select">
+          <option value="ghosts">Ghost Paths (Auto)</option>
+          <option value="manual">Manual Selection</option>
+        </select>
+        <span id="pda-type-badge" class="pda-badge hidden">DPDA</span>
+      </div>
+
+      <div id="main">
+
+        <!-- Left: collapsible info panel -->
+        <aside class="panel" id="panel-info">
+          <div class="panel-hd">
+            <div class="dot"></div>
+            <button class="ptab active" data-ptab="definition">Definition</button>
+            <button class="ptab" data-ptab="testcases">Test Cases</button>
+            <!-- Collapse toggle -->
+            <button id="btn-collapse-panel" class="panel-collapse-btn" title="Collapse panel">◀</button>
+          </div>
+          <div class="panel-body">
+
+            <div class="ptab-content active" id="ptab-definition">
+              <div class="info-card">
+                <h3 id="ex-name">aⁿbⁿ Language</h3>
+                <div class="info-notation" id="ex-notation">L = { aⁿbⁿ | n ≥ 1 }</div>
+                <div class="info-desc" id="ex-desc">Pushes an A for every "a" read, then pops one A for every "b".</div>
+                <div class="ex-type-note" id="ex-type-note" style="display:none;"></div>
+              </div>
+              <div class="def-header-row">
+                <div class="section-label">Transition Function δ</div>
+                <button id="btn-edit-in-builder" class="btn btn-ghost btn-xs"
+                  style="color:var(--amber);border-color:var(--amber);font-size:10px;">
+                  ✦ Edit in Builder
+                </button>
+              </div>
+              <table class="trans-table" id="trans-table">
+                <thead>
+                  <tr>
+                    <th colspan="3" class="th-input-group">δ( state, input, stack )</th>
+                    <th colspan="2" class="th-output-group">= ( state′, push )</th>
+                  </tr>
+                  <tr class="th-sub">
+                    <th>State</th>
+                    <th>Input</th>
+                    <th>Stack</th>
+                    <th>State′</th>
+                    <th>Push</th>
+                  </tr>
+                </thead>
+                <tbody id="trans-body"></tbody>
+              </table>
+            </div>
+
+            <div class="ptab-content" id="ptab-testcases">
+              <p class="test-hint">Click a string to load it instantly.</p>
+              <div class="test-grid" id="test-grid"></div>
+            </div>
+
+          </div>
+        </aside>
+
+        <!-- Centre: diagram -->
+        <div id="canvas-wrap">
+          <div id="float-stack">
+            <div id="float-stack-hd">
+              <span>STACK</span>
+              <span id="float-stack-badge"></span>
+            </div>
+            <div id="float-stack-inner">
+              <div id="float-stack-empty">— empty —</div>
+            </div>
+          </div>
+
+          <!-- Zoom controls -->
+          <div id="zoom-controls">
+            <button id="btn-zoom-in" class="zoom-btn" title="Zoom In">+</button>
+            <span id="zoom-pct" class="zoom-pct">100%</span>
+            <button id="btn-zoom-out" class="zoom-btn" title="Zoom Out">−</button>
+            <button id="btn-zoom-reset" class="zoom-btn zoom-reset" title="Reset Zoom">⊡</button>
+          </div>
+
+          <button id="btn-exit-present">✕ Exit Focus</button>
+          <!-- Focus mode HUD (only visible in present-mode) -->
+          <div id="focus-hud">
+            <div id="focus-status-box" class="idle">
+              <span class="status-icon">◌</span>
+              <span id="focus-status-text">Load a string to begin</span>
+            </div>
+            <div id="focus-step-row">Step <span id="focus-step-num">—</span> &nbsp;|&nbsp; <span
+                id="focus-current-transition">—</span></div>
+          </div>
+          <!-- Focus right-side controls panel (visible in present-mode) -->
+          <div id="focus-controls-panel">
+            <button class="btn btn-ghost focus-ctrl-btn" id="focus-btn-back" disabled>◀ Back</button>
+            <button class="btn btn-ghost focus-ctrl-btn" id="focus-btn-step">▶ Step</button>
+            <button class="btn btn-ghost btn-auto focus-ctrl-btn" id="focus-btn-auto">▶▶ Auto</button>
+            <button class="btn btn-ghost focus-ctrl-btn" id="focus-btn-reload">⟳ Reload</button>
+          </div>
+          <!-- Focus stack panel -->
+          <div id="focus-stack-panel">
+            <div class="focus-stack-hd">STACK <span id="focus-stack-badge"></span></div>
+            <div id="focus-stack-inner">
+              <div class="focus-stack-empty">— empty —</div>
+            </div>
+          </div>
+          <!-- Focus log panel -->
+          <div id="focus-log-panel">
+            <div class="focus-log-hd">STEP LOG</div>
+            <div id="focus-log"></div>
+          </div>
+          <div id="diagram-area">
+            <canvas id="main-canvas"></canvas>
+          </div>
+          <div id="tape-section">
+            <div id="tape-label">INPUT TAPE</div>
+            <div id="tape"></div>
+          </div>
+        </div>
+
+        <!-- Right: simulation controls -->
+        <aside class="panel" id="panel-sim">
+          <div class="panel-hd">
+            <div class="dot" style="background:var(--amber);box-shadow:0 0 8px var(--amber);"></div>
+            Simulation
+          </div>
+          <div class="panel-body">
+            <div class="sim-input-row">
+              <input type="text" id="input-str" placeholder="Type input string…" />
+            </div>
+            <button class="btn btn-cyan btn-full" id="btn-load" style="margin-bottom:10px;">
+              ⟳ Load &amp; Reset
+            </button>
+            <div class="btn-row" style="margin-bottom:8px;">
+              <button class="btn btn-ghost" id="btn-back" style="flex:0 0 auto;" disabled>◀ Back</button>
+              <button class="btn btn-ghost" id="btn-step" style="flex:1;">▶ Step</button>
+              <button class="btn btn-ghost btn-auto" id="btn-auto" style="flex:1;">▶▶ Auto</button>
+              <button class="btn btn-ghost" id="btn-reset" style="flex:0 0 auto;">↺</button>
+            </div>
+            <div class="speed-row" style="margin-bottom:14px;">
+              <span class="speed-lbl">Speed</span>
+              <input type="range" id="speed-slider" min="1" max="5" value="1" step="1" />
+              <span class="speed-val" id="speed-label">1×</span>
+            </div>
+            <div id="step-counter">Step <span id="step-num">—</span></div>
+            <div id="status-box" class="idle">
+              <span class="status-icon">◌</span>
+              <span id="status-text">Load a string to begin</span>
+            </div>
+            <div class="section-label" style="margin-top:0;">Step Log</div>
+            <div id="log">
+              <div class="log-row"><span class="log-msg" style="color:var(--text-dim);">Waiting for simulation…</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div><!-- #tab-simulator -->
+
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TAB: CUSTOM SIMULATOR (Custom PDA only)                              -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div id="tab-custom-sim" class="tab-content">
+
+      <!-- Options bar -->
+      <div id="custom-exec-bar">
+        <span class="exec-bar-label">Acceptance:</span>
+        <select id="custom-accept-mode" class="exec-select">
+          <option value="finalState">Final State</option>
+          <option value="emptyStack">Empty Stack</option>
+        </select>
+        <span class="exec-bar-label" style="margin-left:14px;">Mode:</span>
+        <select id="custom-exec-mode" class="exec-select">
+          <option value="auto">Auto-detect</option>
+          <option value="dpda">Force DPDA</option>
+          <option value="npda">Force NPDA</option>
+        </select>
+        <span id="custom-pda-type-badge" class="pda-badge hidden">DPDA</span>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:12px;">
+          <label class="visuals-toggle" title="Toggle Enhanced Animations">
+            <input type="checkbox" id="custom-toggle-visuals" checked />
+            <span class="vt-slider"></span>
+            <span class="vt-label">VFX</span>
+          </label>
+          <span class="exec-bar-label">Test string:</span>
+          <input type="text" id="custom-input-str" placeholder="Type input…" class="custom-str-input" />
+          <button class="btn btn-cyan btn-xs" id="custom-btn-load">⟳ Load</button>
+        </div>
+      </div>
+
+      <div id="custom-main">
+
+        <!-- Left: custom PDA info + inline test-string add -->
+        <aside class="panel" id="custom-panel-info">
+          <div class="panel-hd">
+            <div class="dot" style="background:var(--purple);box-shadow:0 0 8px var(--purple);"></div>
+            <button class="cptab active" data-cptab="definition">Definition</button>
+            <button class="cptab" data-cptab="testcases">Test Cases</button>
+            <button id="btn-collapse-custom" class="panel-collapse-btn" title="Collapse">◀</button>
+          </div>
+          <div class="panel-body">
+
+            <div class="cptab-content active" id="cptab-definition">
+              <div class="info-card">
+                <h3 id="custom-ex-name" style="color:var(--purple);">Custom PDA</h3>
+                <div class="info-notation" id="custom-ex-notation" style="color:var(--purple);">User-defined</div>
+                <div class="info-desc" id="custom-ex-desc">Build your PDA in the Builder tab, then run it here.</div>
+                <div class="ex-type-note" id="custom-ex-type-note" style="display:none;"></div>
+              </div>
+
+              <!-- ── Builder CTA card ── -->
+              <div id="builder-cta-card">
+                <div class="bcta-status-row">
+                  <span class="bcta-status-dot" id="bcta-dot"></span>
+                  <span class="bcta-status-label" id="bcta-status-label">No PDA built yet</span>
+                </div>
+                <div class="bcta-stats" id="bcta-stats" style="display:none;">
+                  <div class="bcta-stat">
+                    <span class="bcta-stat-num" id="bcta-state-count">0</span>
+                    <span class="bcta-stat-lbl">states</span>
+                  </div>
+                  <div class="bcta-stat-divider"></div>
+                  <div class="bcta-stat">
+                    <span class="bcta-stat-num" id="bcta-trans-count">0</span>
+                    <span class="bcta-stat-lbl">transitions</span>
+                  </div>
+                  <div class="bcta-stat-divider"></div>
+                  <div class="bcta-stat">
+                    <span class="bcta-stat-num" id="bcta-type-badge">—</span>
+                    <span class="bcta-stat-lbl">type</span>
+                  </div>
+                </div>
+                <div class="bcta-hint" id="bcta-hint">Design states and transitions in the Builder, then come back here
+                  to simulate.</div>
+                <button id="btn-goto-builder" class="bcta-btn">
+                  <span class="bcta-btn-icon">✦</span>
+                  <span class="bcta-btn-text" id="bcta-btn-text">Open Builder</span>
+                  <span class="bcta-btn-arrow">→</span>
+                </button>
+              </div>
+              <div class="section-label">Transitions</div>
+              <table class="trans-table" id="custom-trans-table">
+                <thead>
+                  <tr>
+                    <th colspan="3" class="th-input-group">δ( state, input, stack )</th>
+                    <th colspan="2" class="th-output-group">= ( state′, push )</th>
+                  </tr>
+                  <tr class="th-sub">
+                    <th>State</th>
+                    <th>Input</th>
+                    <th>Stack</th>
+                    <th>State′</th>
+                    <th>Push</th>
+                  </tr>
+                </thead>
+                <tbody id="custom-trans-body"></tbody>
+              </table>
+            </div>
+
+            <div class="cptab-content" id="cptab-testcases">
+              <p class="test-hint">Click to load. Add new strings below.</p>
+              <div class="test-grid" id="custom-test-grid"></div>
+              <!-- Inline test-string add (only in custom tab) -->
+              <div class="section-label" style="margin-top:12px;">Add Test String</div>
+              <div class="cb-form-row" style="margin-top:4px;">
+                <input type="text" id="custom-tc-input" placeholder="New string (ε = empty)" class="cb-inp" />
+                <button id="custom-btn-add-tc" class="btn btn-ghost btn-xs">+ Add</button>
+              </div>
+            </div>
+
+          </div>
+        </aside>
+
+        <!-- Centre: diagram (custom) -->
+        <div id="custom-canvas-wrap">
+          <div id="custom-float-stack">
+            <div id="custom-float-stack-hd">
+              <span>STACK</span>
+              <span id="custom-float-stack-badge"></span>
+            </div>
+            <div id="custom-float-stack-inner">
+              <div id="custom-float-stack-empty">— empty —</div>
+            </div>
+          </div>
+
+          <div id="custom-zoom-controls">
+            <button id="custom-btn-zoom-in" class="zoom-btn">+</button>
+            <span id="custom-zoom-pct" class="zoom-pct">100%</span>
+            <button id="custom-btn-zoom-out" class="zoom-btn">−</button>
+            <button id="custom-btn-zoom-reset" class="zoom-btn zoom-reset">⊡</button>
+          </div>
+
+          <button id="custom-btn-exit-present">✕ Exit Focus</button>
+
+          <!-- Custom Focus HUD -->
+          <div id="custom-focus-hud">
+            <div id="custom-focus-status-box" class="idle">
+              <span class="status-icon">◌</span>
+              <span id="custom-focus-status-text">Load a string to begin</span>
+            </div>
+            <div id="custom-focus-step-row">Step <span id="custom-focus-step-num">—</span> &nbsp;|&nbsp; <span
+                id="custom-focus-current-transition">—</span></div>
+          </div>
+          <!-- Custom right-side controls panel -->
+          <div id="custom-focus-controls-panel">
+            <button class="btn btn-ghost focus-ctrl-btn" id="custom-focus-btn-back" disabled>◀ Back</button>
+            <button class="btn btn-ghost focus-ctrl-btn" id="custom-focus-btn-step">▶ Step</button>
+            <button class="btn btn-ghost btn-auto focus-ctrl-btn" id="custom-focus-btn-auto">▶▶ Auto</button>
+            <button class="btn btn-ghost focus-ctrl-btn" id="custom-focus-btn-reload">⟳ Reload</button>
+          </div>
+          <!-- Custom Focus stack panel -->
+          <div id="custom-focus-stack-panel">
+            <div class="focus-stack-hd">STACK <span id="custom-focus-stack-badge"></span></div>
+            <div id="custom-focus-stack-inner">
+              <div class="focus-stack-empty">— empty —</div>
+            </div>
+          </div>
+          <!-- Custom Focus log panel -->
+          <div id="custom-focus-log-panel">
+            <div class="focus-log-hd">STEP LOG</div>
+            <div id="custom-focus-log"></div>
+          </div>
+
+          <div id="custom-diagram-area">
+            <canvas id="custom-main-canvas"></canvas>
+          </div>
+          <div id="custom-tape-section">
+            <div id="tape-label">INPUT TAPE</div>
+            <div id="custom-tape"></div>
+          </div>
+        </div>
+
+        <!-- Right: simulation controls (custom) -->
+        <aside class="panel" id="custom-panel-sim">
+          <div class="panel-hd">
+            <div class="dot" style="background:var(--amber);box-shadow:0 0 8px var(--amber);"></div>
+            Simulation
+          </div>
+          <div class="panel-body">
+            <div class="btn-row" style="margin-bottom:8px;">
+              <button class="btn btn-ghost" id="custom-btn-back" style="flex:0 0 auto;" disabled>◀ Back</button>
+              <button class="btn btn-ghost" id="custom-btn-step" style="flex:1;">▶ Step</button>
+              <button class="btn btn-ghost btn-auto" id="custom-btn-auto" style="flex:1;">▶▶ Auto</button>
+              <button class="btn btn-ghost" id="custom-btn-reset" style="flex:0 0 auto;">↺</button>
+            </div>
+            <div class="speed-row" style="margin-bottom:14px;">
+              <span class="speed-lbl">Speed</span>
+              <input type="range" id="custom-speed-slider" min="1" max="5" value="1" step="1" />
+              <span class="speed-val" id="custom-speed-label">1×</span>
+            </div>
+            <div id="custom-step-counter">Step <span id="custom-step-num">—</span></div>
+            <div id="custom-status-box" class="idle">
+              <span class="status-icon">◌</span>
+              <span id="custom-status-text">Load a string to begin</span>
+            </div>
+            <div class="section-label" style="margin-top:0;">Step Log</div>
+            <div id="custom-log">
+              <div class="log-row"><span class="log-msg" style="color:var(--text-dim);">Waiting…</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div><!-- #tab-custom-sim -->
+
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TAB: BUILDER                                                         -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div id="tab-builder" class="tab-content">
+      <div class="content-page builder-page">
+        <div class="page-hero">
+          <div class="page-hero-tag">Custom Automaton</div>
+          <h1 class="page-hero-title">PDA Builder</h1>
+          <p class="page-hero-sub">Design your own PDA. Add states, wire transitions, then launch in the Custom tab.</p>
+        </div>
+        <div class="builder-layout">
+
+          <!-- Left: States + test cases -->
+          <div class="builder-card">
+            <div class="builder-card-title"><span class="bct-icon">⬡</span> States</div>
+            <div class="cb-form-row">
+              <input type="text" id="cb-state-id" placeholder="ID (e.g. q0)" class="cb-inp cb-inp-sm" />
+              <input type="text" id="cb-state-label" placeholder="Label (e.g. q₀)" class="cb-inp cb-inp-sm" />
+            </div>
+            <div class="cb-check-row">
+              <label class="cb-check"><input type="checkbox" id="cb-is-start"> ▶ Start</label>
+              <label class="cb-check"><input type="checkbox" id="cb-is-accept"> ✓ Accept</label>
+              <button id="btn-add-state" class="btn btn-ghost btn-xs cb-add-btn">+ State</button>
+            </div>
+            <div id="cb-state-list" class="cb-list"></div>
+
+            <div class="section-label" style="margin-top:16px;">Test Strings</div>
+            <div class="cb-form-row">
+              <input type="text" id="cb-test-input" placeholder="Test string (empty = ε)" class="cb-inp" />
+              <button id="btn-add-test-case" class="btn btn-ghost btn-xs">+ Add</button>
+            </div>
+
+            <button id="btn-apply-custom" class="btn btn-cyan btn-full" style="margin-top:18px;">
+              ▶ Launch in Custom Tab
+            </button>
+          </div>
+
+          <!-- Right: Transition table -->
+          <div class="builder-card builder-card-wide">
+            <div class="builder-card-title">
+              <span class="bct-icon">⇌</span> Transitions
+              <span class="bct-hint">Type δ notation · or use dropdowns to fill · e.g. δ(q0, a, $) = (q1, A$)</span>
+            </div>
+            <div class="cb-delta-entries" id="cb-delta-entries"></div>
+            <button id="btn-add-trans-row" class="btn btn-ghost btn-xs cb-add-btn" style="margin-top:10px;">
+              + Add Transition
+            </button>
+
+            <div class="section-label" style="margin-top:16px;">Quick Presets</div>
+            <div class="preset-chips">
+              <button class="preset-chip" data-preset="anbn">aⁿbⁿ</button>
+              <button class="preset-chip" data-preset="brackets">Balanced ( )</button>
+              <button class="preset-chip" data-preset="palindrome">Palindrome wwᴿ</button>
+              <button class="preset-chip" data-preset="anb2n">aⁿb²ⁿ</button>
+              <button class="preset-chip" data-preset="endsa">Ends in 'a'</button>
+              <button class="preset-chip" data-preset="noBothAA">No 'aa'</button>
+              <button class="preset-chip" data-preset="clear">Clear all</button>
+            </div>
+
+            <!-- ── Save / Load ───────────────────────────────────────────── -->
+            <div class="section-label" style="margin-top:20px;">
+              Save &amp; Load
+              <span class="sl-hint">Save your PDA to a named slot or export as file</span>
+            </div>
+
+            <!-- Slot bank -->
+            <div class="sl-slots" id="sl-slots">
+              <div class="sl-slot" data-slot="0">
+                <div class="sl-slot-header">
+                  <span class="sl-slot-num">01</span>
+                  <div class="sl-slot-name" id="sl-slot-name-0">save_slot_1</div>
+                  <div class="sl-slot-status" id="sl-slot-status-0">empty</div>
+                </div>
+                <div class="sl-slot-meta" id="sl-slot-meta-0"></div>
+                <div class="sl-slot-btns">
+                  <button class="sl-btn sl-btn-save" data-slot="0" title="Save current PDA to this slot">↓ Save</button>
+                  <button class="sl-btn sl-btn-load" data-slot="0" title="Load PDA from this slot" disabled>↑ Load</button>
+                  <button class="sl-btn sl-btn-del"  data-slot="0" title="Delete this slot" disabled>✕</button>
+                </div>
+              </div>
+              <div class="sl-slot" data-slot="1">
+                <div class="sl-slot-header">
+                  <span class="sl-slot-num">02</span>
+                  <div class="sl-slot-name" id="sl-slot-name-1">save_slot_2</div>
+                  <div class="sl-slot-status" id="sl-slot-status-1">empty</div>
+                </div>
+                <div class="sl-slot-meta" id="sl-slot-meta-1"></div>
+                <div class="sl-slot-btns">
+                  <button class="sl-btn sl-btn-save" data-slot="1" title="Save current PDA to this slot">↓ Save</button>
+                  <button class="sl-btn sl-btn-load" data-slot="1" title="Load PDA from this slot" disabled>↑ Load</button>
+                  <button class="sl-btn sl-btn-del"  data-slot="1" title="Delete this slot" disabled>✕</button>
+                </div>
+              </div>
+              <div class="sl-slot" data-slot="2">
+                <div class="sl-slot-header">
+                  <span class="sl-slot-num">03</span>
+                  <div class="sl-slot-name" id="sl-slot-name-2">save_slot_3</div>
+                  <div class="sl-slot-status" id="sl-slot-status-2">empty</div>
+                </div>
+                <div class="sl-slot-meta" id="sl-slot-meta-2"></div>
+                <div class="sl-slot-btns">
+                  <button class="sl-btn sl-btn-save" data-slot="2" title="Save current PDA to this slot">↓ Save</button>
+                  <button class="sl-btn sl-btn-load" data-slot="2" title="Load PDA from this slot" disabled>↑ Load</button>
+                  <button class="sl-btn sl-btn-del"  data-slot="2" title="Delete this slot" disabled>✕</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- File I/O -->
+            <div class="sl-file-row">
+              <button id="sl-btn-export" class="btn btn-ghost btn-xs sl-file-btn" title="Download PDA as JSON file">
+                ⬇ Export .json
+              </button>
+              <label class="btn btn-ghost btn-xs sl-file-btn sl-file-label" title="Upload a previously exported PDA file">
+                ⬆ Import .json
+                <input type="file" id="sl-file-input" accept=".json" style="display:none;" />
+              </label>
+            </div>
+            <!-- toast feedback -->
+            <div id="sl-toast" class="sl-toast" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- #tab-builder -->
+
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TAB: THEORY                                                          -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div id="tab-theory" class="tab-content">
+      <div class="content-page theory-page">
+        <div class="page-hero">
+          <div class="page-hero-tag">Formal Language Theory</div>
+          <h1 class="page-hero-title">Pushdown Automata</h1>
+          <p class="page-hero-sub">Tap any section to expand · interact with the stack demo · explore the Chomsky
+            hierarchy</p>
+        </div>
+
+        <!-- ── Section 1: What is a PDA (collapsible) ── -->
+        <div class="th-section" id="ths-definition">
+          <div class="th-section-hd" data-target="ths-definition">
+            <span class="th-section-icon">⬡</span>
+            <span class="th-section-title">What is a Pushdown Automaton?</span>
+            <span class="th-chevron">▼</span>
+          </div>
+          <div class="th-section-body">
+            <div class="th-two-col">
+              <div>
+                <p>A <strong>PDA</strong> is a 7-tuple:</p>
+                <div class="th-tuple-wrapper">
+                  <div class="th-tuple-slots" id="th-tuple-slots">
+                    <div class="th-tuple-fixed">M = (</div>
+                    <div class="th-slot" data-ans="Q">?</div>
+                    <div class="th-tuple-fixed">,</div>
+                    <div class="th-slot" data-ans="Σ">?</div>
+                    <div class="th-tuple-fixed">,</div>
+                    <div class="th-slot" data-ans="Γ">?</div>
+                    <div class="th-tuple-fixed">,</div>
+                    <div class="th-slot" data-ans="δ">?</div>
+                    <div class="th-tuple-fixed">,</div>
+                    <div class="th-slot" data-ans="q₀">?</div>
+                    <div class="th-tuple-fixed">,</div>
+                    <div class="th-slot" data-ans="Z₀">?</div>
+                    <div class="th-tuple-fixed">,</div>
+                    <div class="th-slot" data-ans="F">?</div>
+                    <div class="th-tuple-fixed">)</div>
+                  </div>
+                  <div class="th-tuple-palette" id="th-tuple-palette">
+                    <div class="th-pill" data-sym="Σ">Σ</div>
+                    <div class="th-pill" data-sym="δ">δ</div>
+                    <div class="th-pill" data-sym="Q">Q</div>
+                    <div class="th-pill" data-sym="F">F</div>
+                    <div class="th-pill" data-sym="Z₀">Z₀</div>
+                    <div class="th-pill" data-sym="q₀">q₀</div>
+                    <div class="th-pill" data-sym="Γ">Γ</div>
+                  </div>
+                  <div class="th-tuple-btns">
+                    <button id="th-tuple-reset" class="btn btn-ghost btn-xs" style="opacity:0.6;">Reset Formula</button>
+                    <button id="th-tuple-reveal" class="btn btn-ghost btn-xs th-btn-reveal">Reveal Answer</button>
+                  </div>
+
+                  <div id="th-tuple-theory" class="th-tuple-theory">
+                    <div class="th-theory-item"><strong>Q</strong>: Finite set of states.</div>
+                    <div class="th-theory-item"><strong>Σ</strong>: Finite set of input symbols (Input Alphabet).</div>
+                    <div class="th-theory-item"><strong>Γ</strong>: Finite set of stack symbols (Stack Alphabet).</div>
+                    <div class="th-theory-item"><strong>δ</strong>: Transition function: Q × (Σ ∪ {ε}) × Γ → 𝒫(Q × Γ*).
+                    </div>
+                    <div class="th-theory-item"><strong>q₀</strong>: Initial state where the machine starts.</div>
+                    <div class="th-theory-item"><strong>Z₀</strong>: Initial symbol on the stack.</div>
+                    <div class="th-theory-item"><strong>F</strong>: Set of accepting/final states.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="th-transition-anatomy">
+                <div class="th-anatomy-title">Transition anatomy</div>
+                <div class="th-anatomy-box">
+                  <span class="th-a-fn">δ(</span><span class="th-a-state th-a-hl1">q</span><span
+                    class="th-a-fn">,</span>
+                  <span class="th-a-input th-a-hl2">a</span><span class="th-a-fn">,</span>
+                  <span class="th-a-stack th-a-hl3">A</span><span class="th-a-fn">)</span>
+                  <span class="th-a-fn"> = (</span><span class="th-a-state th-a-hl1">p</span>
+                  <span class="th-a-fn">,</span><span class="th-a-push th-a-hl4">BA</span><span class="th-a-fn">)</span>
+                </div>
+                <div class="th-anatomy-labels">
+                  <div class="th-al-row" id="th-al-states"><span class="th-al-dot"
+                      style="background:#00e5ff"></span><span>current / next state</span></div>
+                  <div class="th-al-row" id="th-al-input"><span class="th-al-dot"
+                      style="background:#ff9500"></span><span>input symbol read</span></div>
+                  <div class="th-al-row" id="th-al-stack"><span class="th-al-dot"
+                      style="background:#ff3860"></span><span>stack top popped</span></div>
+                  <div class="th-al-row" id="th-al-push"><span class="th-al-dot"
+                      style="background:#00ff88"></span><span>string pushed (left=top)</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Section 2: Interactive Stack Demo ── -->
+        <div class="th-section" id="ths-stack">
+          <div class="th-section-hd" data-target="ths-stack">
+            <span class="th-section-icon">▦</span>
+            <span class="th-section-title">Interactive Stack — Try It</span>
+            <span class="th-chevron">▼</span>
+          </div>
+          <div class="th-section-body">
+            <p class="th-body-intro">See how the stack changes step-by-step for <code>aabb</code> on the aⁿbⁿ PDA. Click
+              <strong>Next Step</strong> to advance.
+            </p>
+            <div class="th-stack-demo">
+              <div class="th-demo-left">
+                <div class="th-demo-tape-label">INPUT TAPE</div>
+                <div class="th-demo-tape" id="th-demo-tape"></div>
+                <div class="th-demo-trans" id="th-demo-trans">—</div>
+                <div class="th-demo-btns">
+                  <button class="btn btn-ghost btn-xs" id="th-demo-prev" disabled>◀ Prev</button>
+                  <button class="btn btn-cyan btn-xs" id="th-demo-next">Next ▶</button>
+                  <button class="btn btn-ghost btn-xs" id="th-demo-reset">↺</button>
+                </div>
+                <div class="th-demo-step" id="th-demo-step">Step 0 of 7</div>
+              </div>
+              <div class="th-demo-right">
+                <div class="th-demo-stack-label">STACK</div>
+                <div class="th-demo-stack" id="th-demo-stack"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Section 3: Acceptance modes ── -->
+        <div class="th-section" id="ths-accept">
+          <div class="th-section-hd" data-target="ths-accept">
+            <span class="th-section-icon">✓</span>
+            <span class="th-section-title">Acceptance Modes</span>
+            <span class="th-chevron">▼</span>
+          </div>
+          <div class="th-section-body">
+            <div class="th-accept-toggle">
+              <button class="th-acc-btn active" data-mode="fs">By Final State</button>
+              <button class="th-acc-btn" data-mode="es">By Empty Stack</button>
+            </div>
+            <div class="th-acc-panel active" id="th-acc-fs">
+              <div class="th-acc-desc">Input is fully consumed <strong>and</strong> the machine is in a state q ∈ F
+                (double-circle on diagram). Stack contents are irrelevant.</div>
+              <div class="code-block">Accept when: input exhausted ∧ state ∈ F</div>
+              <div class="th-acc-example">Used by: aⁿbⁿ, aⁿb²ⁿ, balanced parentheses, all examples in this tool.</div>
+            </div>
+            <div class="th-acc-panel" id="th-acc-es">
+              <div class="th-acc-desc">Input is fully consumed <strong>and</strong> the stack contains only Z₀ (or is
+                empty). The current state doesn't matter.</div>
+              <div class="code-block">Accept when: input exhausted ∧ stack = {Z₀}</div>
+              <div class="th-acc-example">Useful for certain grammar constructions. <strong>Same language class</strong>
+                — every final-state PDA has an empty-stack equivalent.</div>
+            </div>
+            <div class="th-acc-equiv">⚡ Theorem: Final State ≡ Empty Stack — both define exactly the Context-Free
+              Languages.</div>
+          </div>
+        </div>
+
+        <!-- ── Section 4: DPDA vs NPDA ── -->
+        <div class="th-section" id="ths-dpda">
+          <div class="th-section-hd" data-target="ths-dpda">
+            <span class="th-section-icon">⚙</span>
+            <span class="th-section-title">DPDA vs NPDA — Why It Matters</span>
+            <span class="th-chevron">▼</span>
+          </div>
+          <div class="th-section-body">
+            <div class="th-dpda-intro">
+              Unlike finite automata where DFA ≡ NFA, for PDAs: <strong>DPDA ⊊ NPDA</strong> — non-determinism strictly
+              increases power.
+            </div>
+            <div class="th-compare-grid">
+              <div class="th-cg-col dpda">
+                <div class="th-cg-head">DPDA</div>
+                <div class="th-cg-rule">At most <strong>1</strong> applicable transition per configuration</div>
+                <div class="th-cg-langs">
+                  <div class="th-cg-lang">✓ aⁿbⁿ</div>
+                  <div class="th-cg-lang">✓ aⁿb²ⁿ, aⁿb³ⁿ</div>
+                  <div class="th-cg-lang">✓ Balanced brackets</div>
+                  <div class="th-cg-lang">✓ Most programming languages</div>
+                </div>
+              </div>
+              <div class="th-cg-vs">⊊</div>
+              <div class="th-cg-col npda">
+                <div class="th-cg-head">NPDA</div>
+                <div class="th-cg-rule"><strong>Multiple</strong> transitions may apply — accepts if <em>any</em> path
+                  accepts</div>
+                <div class="th-cg-langs">
+                  <div class="th-cg-lang">✓ Everything DPDA can</div>
+                  <div class="th-cg-lang">✓ Palindromes (no marker)</div>
+                  <div class="th-cg-lang">✓ {aⁿbᵐ | n≠m}</div>
+                  <div class="th-cg-lang">✓ All context-free languages</div>
+                </div>
+              </div>
+            </div>
+            <div class="th-key-insight">
+              <span class="th-ki-icon">💡</span>
+              <span>Palindromes need NPDA because the PDA must <em>guess</em> the midpoint non-deterministically —
+                there's no way to know you've reached the middle until you've passed it.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Section 5: Pumping Lemma ── -->
+        <div class="th-section" id="ths-pumping">
+          <div class="th-section-hd" data-target="ths-pumping">
+            <span class="th-section-icon">⊗</span>
+            <span class="th-section-title">Pumping Lemma — Proving Non-CFLs</span>
+            <span class="th-chevron">▼</span>
+          </div>
+          <div class="th-section-body">
+            <p>The <strong>CFL Pumping Lemma</strong> is the main tool for proving a language is <em>not</em>
+              context-free. It states:</p>
+            <div class="th-lemma-box">
+              If L is context-free, there exists p ≥ 1 such that every string w ∈ L with |w| ≥ p can be split as<br>
+              <code>w = uvxyz</code> where:<br>
+              &nbsp;&nbsp;|vy| ≥ 1 &nbsp;·&nbsp; |vxy| ≤ p &nbsp;·&nbsp; uvⁱxyⁱz ∈ L for all i ≥ 0
+            </div>
+            <div class="th-pump-example">
+              <div class="th-pe-title">Example: showing aⁿbⁿcⁿ is NOT a CFL</div>
+              <div class="th-pe-steps">
+                <div class="th-pe-step"><span class="th-pe-num">1</span>Take w = aᵖbᵖcᵖ (|w| = 3p ≥ p)</div>
+                <div class="th-pe-step"><span class="th-pe-num">2</span>Any split uvxyz with |vxy| ≤ p means vxy spans
+                  at most 2 symbol types</div>
+                <div class="th-pe-step"><span class="th-pe-num">3</span>Pumping (i=2): one or two counts increase, the
+                  third stays fixed → mismatch</div>
+                <div class="th-pe-step"><span class="th-pe-num">4</span>∴ No valid split exists → aⁿbⁿcⁿ ∉ CFL □</div>
+              </div>
+
+              <!-- Stress Test Playground -->
+              <div class="th-pe-stress" id="th-pump-stress">
+                <div class="th-pe-s-hd">Stress-Test: "Breaking" the PDA</div>
+                <p style="font-size:11px;opacity:0.8;margin-bottom:8px;">Try to process <code>aaabbbccc</code> on a
+                  standard stack. Watch it break at the end.</p>
+                <div class="th-pe-s-wrap">
+                  <div id="th-pump-tape" class="th-demo-tape"></div>
+                  <div id="th-pump-stack" class="th-demo-stack" style="min-height:80px;"></div>
+                </div>
+                <button class="btn btn-cyan btn-xs" id="btn-pump-test">▶ Run Stress Test</button>
+                <div id="th-pump-msg" class="th-pe-s-msg" style="display:none;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Section 6: Chomsky Hierarchy (interactive) ── -->
+        <div class="th-section" id="ths-chomsky">
+          <div class="th-section-hd" data-target="ths-chomsky">
+            <span class="th-section-icon">⊏</span>
+            <span class="th-section-title">Chomsky Hierarchy — Interactive</span>
+            <span class="th-chevron">▼</span>
+          </div>
+          <div class="th-section-body">
+            <p>Click each level to see its machine model, example languages, and key properties.</p>
+            <div class="th-chomsky-wrap">
+              <div class="th-ch-level" data-level="re">
+                <div class="th-ch-label">Type 0 — Recursively Enumerable</div>
+                <div class="th-ch-machine">Turing Machine</div>
+              </div>
+              <div class="th-ch-level" data-level="cs">
+                <div class="th-ch-label">Type 1 — Context-Sensitive</div>
+                <div class="th-ch-machine">Linear Bounded Automaton</div>
+              </div>
+              <div class="th-ch-level active" data-level="cf">
+                <div class="th-ch-label">Type 2 — Context-Free ← you are here</div>
+                <div class="th-ch-machine">Pushdown Automaton</div>
+              </div>
+              <div class="th-ch-level" data-level="reg">
+                <div class="th-ch-label">Type 3 — Regular</div>
+                <div class="th-ch-machine">Finite Automaton</div>
+              </div>
+              <div class="th-ch-detail" id="th-ch-detail">
+                <div class="th-ch-d-title" id="th-ch-d-title">Context-Free Languages</div>
+                <div class="th-ch-d-body" id="th-ch-d-body">
+                  Recognised by <strong>Pushdown Automata (NPDAs)</strong>. Closed under union, concatenation, Kleene
+                  star — but NOT under intersection or complement.<br><br>
+                  <strong>Examples:</strong> aⁿbⁿ, palindromes, balanced brackets, most programming language
+                  grammars.<br>
+                  <strong>Non-examples:</strong> aⁿbⁿcⁿ, {ww}, {aⁿ | n is prime}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Section 7: CFL Closure Properties ── -->
+        <div class="th-section" id="ths-closure">
+          <div class="th-section-hd" data-target="ths-closure">
+            <span class="th-section-icon">∩</span>
+            <span class="th-section-title">Closure Properties of CFLs</span>
+            <span class="th-chevron">▼</span>
+          </div>
+          <div class="th-section-body">
+            <p>Which operations preserve context-freeness? Hover each row to see why.</p>
+            <div class="th-closure-table">
+              <div class="th-ct-row header"><span>Operation</span><span>CFLs closed?</span><span>Reason</span></div>
+              <div class="th-ct-row yes" title="Union: build a new start state with ε-transitions to both PDAs">
+                <span>Union L₁ ∪ L₂</span><span class="th-ct-badge yes">✓ YES</span><span>New start → ε → PDA₁ or
+                  PDA₂</span>
+              </div>
+              <div class="th-ct-row yes"
+                title="Concatenation is constructible by connecting accept states of PDA₁ to start of PDA₂">
+                <span>Concatenation</span><span class="th-ct-badge yes">✓ YES</span><span>Chain PDA₁ accept into PDA₂
+                  start</span>
+              </div>
+              <div class="th-ct-row yes" title="Kleene star loops the accept states back to the start"><span>Kleene Star
+                  L*</span><span class="th-ct-badge yes">✓ YES</span><span>Loop accept → start via ε</span></div>
+              <div class="th-ct-row no"
+                title="Intersection of two CFLs is not always a CFL — e.g. {aⁿbⁿcᵐ} ∩ {aᵐbⁿcⁿ} = {aⁿbⁿcⁿ} which is not CFL">
+                <span>Intersection L₁ ∩ L₂</span><span class="th-ct-badge no">✗ NO</span><span>aⁿbⁿcᵐ ∩ aᵐbⁿcⁿ = aⁿbⁿcⁿ
+                  ∉ CFL</span>
+              </div>
+              <div class="th-ct-row no" title="Complement: DCFLs are closed under complement but general CFLs are not">
+                <span>Complement L̄</span><span class="th-ct-badge no">✗ NO</span><span>General CFLs not closed (DCFLs
+                  are)</span>
+              </div>
+              <div class="th-ct-row yes"
+                title="Intersection with a regular language always yields a CFL (use product construction)"><span>∩
+                  Regular language</span><span class="th-ct-badge yes">✓ YES</span><span>Product PDA × DFA stays
+                  CFL</span></div>
+            </div>
+
+            <!-- Closure Lab Mixer -->
+            <div class="th-closure-lab">
+              <div class="th-cl-hd">🧪 Closure Mixer — Experiment</div>
+              <p style="font-size:11px;opacity:0.8;margin-bottom:12px;">Choose two language types and an operator to see
+                the resulting class.</p>
+              <div class="th-cl-mixer">
+                <select id="th-cl-l1" class="th-cl-sel">
+                  <option value="REG">Regular</option>
+                  <option value="DCFL">DCFL</option>
+                  <option value="CFL" selected>Context-Free</option>
+                </select>
+                <select id="th-cl-op" class="th-cl-sel op">
+                  <option value="union">∪ Union</option>
+                  <option value="intersect">∩ Intersection</option>
+                  <option value="concat">· Concatenate</option>
+                  <option value="comp">─ Complement</option>
+                </select>
+                <select id="th-cl-l2" class="th-cl-sel">
+                  <option value="REG">Regular</option>
+                  <option value="DCFL">DCFL</option>
+                  <option value="CFL" selected>Context-Free</option>
+                </select>
+                <button id="btn-cl-mix" class="btn btn-purple btn-xs">Mix Results</button>
+              </div>
+              <div id="th-cl-res" class="th-cl-res" style="display:none;">
+                <div class="th-cl-res-tag" id="th-cl-res-tag">CFL</div>
+                <div class="th-cl-res-msg" id="th-cl-res-msg">Union of two CFLs is always a CFL.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Section 7.5: Did You Know? ── -->
+        <div class="th-section" id="ths-trivia">
+          <div class="th-section-hd" data-target="ths-trivia">
+            <span class="th-section-icon">💡</span>
+            <span class="th-section-title">Did You Know?</span>
+            <span class="th-chevron">▼</span>
+          </div>
+          <div class="th-section-body">
+            <div class="th-flip-grid">
+              <div class="th-flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="th-flip-inner">
+                  <div class="th-flip-front">
+                    <div class="icon">💻</div>
+                    <div class="text">Can a PDA parse HTML?</div>
+                  </div>
+                  <div class="th-flip-back">
+                    <div class="text">Yes (mostly)! HTML's nested tags form a context-free grammar, matching what a PDA
+                      can process using its stack.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="th-flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="th-flip-inner">
+                  <div class="th-flip-front">
+                    <div class="icon">♾️</div>
+                    <div class="text">Are PDAs better than Turing Machines?</div>
+                  </div>
+                  <div class="th-flip-back">
+                    <div class="text">No! Turing machines move freely across memory. PDAs are restricted to only viewing
+                      the top of the stack.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="th-flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="th-flip-inner">
+                  <div class="th-flip-front">
+                    <div class="icon">🤔</div>
+                    <div class="text">Why not aⁿbⁿcⁿ?</div>
+                  </div>
+                  <div class="th-flip-back">
+                    <div class="text">You push 'a's, then pop to match 'b's. After matching 'b's, the stack is empty—no
+                      memory left to count 'c's!</div>
+                  </div>
+                </div>
+              </div>
+              <div class="th-flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="th-flip-inner">
+                  <div class="th-flip-front">
+                    <div class="icon">⚡</div>
+                    <div class="text">DFA vs PDA Speed?</div>
+                  </div>
+                  <div class="th-flip-back">
+                    <div class="text">DFAs process in exactly O(N) time. Non-deterministic PDAs might take O(N³) time to
+                      simulate!</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Section 7.6: Real-World Applications ── -->
+        <div class="th-section" id="ths-apps">
+          <div class="th-section-hd" data-target="ths-apps">
+            <span class="th-section-icon">⚙️</span>
+            <span class="th-section-title">Real-World Applications of PDAs</span>
+            <span class="th-chevron">▼</span>
+          </div>
+          <div class="th-section-body">
+            <div class="th-app-grid">
+              <div class="th-app-badge">
+                <div class="icon">🛠️</div>
+                <div class="label">Compilers</div>
+                <div class="th-app-tooltip">PDAs power syntax analysis in modern compilers to check if code is
+                  grammatically correct.</div>
+              </div>
+              <div class="th-app-badge">
+                <div class="icon">🧮</div>
+                <div class="label">Calculators</div>
+                <div class="th-app-tooltip">Used to parse mathematical expressions and evaluate nested operations
+                  correctly.</div>
+              </div>
+              <div class="th-app-badge">
+                <div class="icon">🌐</div>
+                <div class="label">XML/HTML</div>
+                <div class="th-app-tooltip">Checks if nested &lt;tags&gt; have matching closing &lt;/tags&gt;.</div>
+              </div>
+              <div class="th-app-badge">
+                <div class="icon">🤖</div>
+                <div class="label">AI Parsers</div>
+                <div class="th-app-tooltip">Basic natural language processors use CFGs to structure sentences before
+                  deeper tracking.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Section 8: CFG ↔ PDA Equivalence ── -->
+        <div class="th-section" id="ths-cfg">
+          <div class="th-section-hd" data-target="ths-cfg">
+            <span class="th-section-icon">≡</span>
+            <span class="th-section-title">CFG ↔ PDA Equivalence</span>
+            <span class="th-chevron">▼</span>
+          </div>
+          <div class="th-section-body">
+            <p>Every context-free grammar can be converted to a PDA and vice versa. This equivalence establishes that
+              the two formalisms describe exactly the same language class.</p>
+            <div class="th-two-col">
+              <div>
+                <div class="th-subsection-title">Grammar → PDA</div>
+                <ol class="th-steps-list">
+                  <li>Create states: <code>q_start</code>, <code>q_loop</code>, <code>q_accept</code></li>
+                  <li>Push <code>S$</code> on the stack initially (start symbol)</li>
+                  <li>For each production <code>A → α</code>: add ε-transition replacing A with α</li>
+                  <li>For each terminal <code>a</code>: add transition reading <code>a</code> and popping <code>a</code>
+                  </li>
+                  <li>Accept when <code>$</code> is reached (empty stack)</li>
+                </ol>
+              </div>
+              <div>
+                <div class="th-subsection-title">PDA → Grammar</div>
+                <ol class="th-steps-list">
+                  <li>For each pair <code>(p, q)</code> of states, create non-terminal <code>A_{pq}</code></li>
+                  <li><code>A_{pq}</code> generates strings driving PDA from p (empty stack) to q (empty stack)</li>
+                  <li>Base: <code>A_{pp} → ε</code></li>
+                  <li>Transitions become productions via stack-threaded rules</li>
+                  <li>Start with <code>A_{q_start, q_accept}</code></li>
+                </ol>
+              </div>
+            </div>
+            <div class="th-key-insight">
+              <span class="th-ki-icon">💡</span>
+              <span>The grammar-to-PDA direction works by simulating a leftmost derivation on the stack. The PDA
+                "guesses" which production to apply at each step — this is why the resulting PDA is always an
+                <strong>NPDA</strong>.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Section 9: PDA Construction Patterns ── -->
+        <div class="th-section" id="ths-patterns">
+          <div class="th-section-hd" data-target="ths-patterns">
+            <span class="th-section-icon">⚒</span>
+            <span class="th-section-title">PDA Construction Patterns</span>
+            <span class="th-chevron">▼</span>
+          </div>
+          <div class="th-section-body">
+            <p>Most PDAs are built using a small set of reusable patterns. Understanding them lets you design PDAs from
+              scratch.</p>
+            <div class="th-patterns-grid">
+
+              <div class="th-pattern-card">
+                <div class="th-pattern-name">Counter</div>
+                <div class="th-pattern-ex">aⁿbⁿ</div>
+                <div class="th-pattern-desc">Push one symbol per <em>a</em>, pop one per <em>b</em>. Accept when stack
+                  returns to <code>$</code>. Ratio <em>p:q</em> → push <em>p</em> per <em>a</em>, pop <em>q</em> per
+                  <em>b</em> (or vice versa).
+                </div>
+                <div class="th-pattern-trans"><code>δ(q, a, ε) = (q, A)</code><br><code>δ(q, b, A) = (q, ε)</code></div>
+              </div>
+
+              <div class="th-pattern-card">
+                <div class="th-pattern-name">Mirror / Palindrome</div>
+                <div class="th-pattern-ex">wwᴿ</div>
+                <div class="th-pattern-desc">Push the first half character-by-character. At the (non-deterministic)
+                  midpoint, switch to pop mode and match each symbol against the stack top.</div>
+                <div class="th-pattern-trans">
+                  <code>δ(q₁, a, ε) = (q₁, A)  [push]</code><br><code>δ(q₁, ε, ε) = (q₂, ε)  [guess mid]</code><br><code>δ(q₂, a, A) = (q₂, ε)  [pop-match]</code>
+                </div>
+              </div>
+
+              <div class="th-pattern-card">
+                <div class="th-pattern-name">Nesting / Brackets</div>
+                <div class="th-pattern-ex">( ( ) )</div>
+                <div class="th-pattern-desc">Push a marker on every open bracket; pop on every close. Reject if close
+                  arrives with wrong or empty stack. Accept when input ends with only <code>$</code> on stack.</div>
+                <div class="th-pattern-trans"><code>δ(q, (, ε) = (q, P)</code><br><code>δ(q, ), P) = (q, ε)</code></div>
+              </div>
+
+              <div class="th-pattern-card">
+                <div class="th-pattern-name">Ratio Counting</div>
+                <div class="th-pattern-ex">aⁿb²ⁿ</div>
+                <div class="th-pattern-desc">Push <em>k</em> markers per first-symbol character; pop 1 per
+                  second-symbol. E.g. push <code>BB</code> per <em>a</em>, pop <code>B</code> per <em>b</em> for 1:2
+                  ratio.</div>
+                <div class="th-pattern-trans"><code>δ(q, a, ε) = (q, BB)</code><br><code>δ(q, b, B) = (q, ε)</code>
+                </div>
+              </div>
+
+              <div class="th-pattern-card">
+                <div class="th-pattern-name">Two-Phase</div>
+                <div class="th-pattern-ex">aⁿbⁿcⁿ impossible!</div>
+                <div class="th-pattern-desc">After counting <em>a</em>s and matching <em>b</em>s, the stack is empty —
+                  no information remains to check <em>c</em>s. This is why aⁿbⁿcⁿ is not a CFL: a single stack can only
+                  verify one pair of counts per run.</div>
+                <div class="th-pattern-trans" style="color:var(--red);">Stack empties after b-phase → no way to count
+                  c's ✗</div>
+              </div>
+
+              <div class="th-pattern-card">
+                <div class="th-pattern-name">Pop-Chain</div>
+                <div class="th-pattern-ex">aⁿb^(pn)</div>
+                <div class="th-pattern-desc">To pop <em>p</em> markers per input symbol, use a chain of <em>p−1</em>
+                  intermediate states each doing one ε-pop, then looping back. One read → triggers p stack pops.</div>
+                <div class="th-pattern-trans">
+                  <code>δ(q, b, M) = (d₀, ε)</code><br><code>δ(d₀, ε, M) = (d₁, ε)</code><br><code>…</code><br><code>δ(d_{p-2}, ε, M) = (q, ε)</code>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Section 10: Decision Problems ── -->
+        <div class="th-section" id="ths-decision">
+          <div class="th-section-hd" data-target="ths-decision">
+            <span class="th-section-icon">?</span>
+            <span class="th-section-title">Decision Problems for CFLs</span>
+            <span class="th-chevron">▼</span>
+          </div>
+          <div class="th-section-body">
+            <p>Not all questions about PDAs and CFLs can be answered algorithmically. Some are decidable (there's an
+              algorithm), others are not.</p>
+            <div class="th-decision-table">
+              <div class="th-dt-row th-dt-header"><span>Problem</span><span>Decidable?</span><span>Algorithm /
+                  Reason</span></div>
+              <div class="th-dt-row th-dt-yes">
+                <span><strong>Membership:</strong> w ∈ L(G)?</span>
+                <span class="th-dt-badge yes">✓ YES</span>
+                <span>CYK algorithm — O(n³ |G|) time. Convert G to Chomsky Normal Form first.</span>
+              </div>
+              <div class="th-dt-row th-dt-yes">
+                <span><strong>Emptiness:</strong> L(G) = ∅?</span>
+                <span class="th-dt-badge yes">✓ YES</span>
+                <span>Check if start symbol can derive any terminal string (mark productive variables).</span>
+              </div>
+              <div class="th-dt-row th-dt-yes">
+                <span><strong>Finiteness:</strong> Is L(G) finite?</span>
+                <span class="th-dt-badge yes">✓ YES</span>
+                <span>Find cycles in the derivation graph reachable from the start symbol.</span>
+              </div>
+              <div class="th-dt-row th-dt-no">
+                <span><strong>Equivalence:</strong> L(G₁) = L(G₂)?</span>
+                <span class="th-dt-badge no">✗ NO</span>
+                <span>Undecidable in general (even for DPDAs it was open until 1997 — Sénizergues proved it decidable
+                  for DPDAs only).</span>
+              </div>
+              <div class="th-dt-row th-dt-no">
+                <span><strong>Ambiguity:</strong> Is G ambiguous?</span>
+                <span class="th-dt-badge no">✗ NO</span>
+                <span>Undecidable — no algorithm can determine if a CFG has two different parse trees for some
+                  string.</span>
+              </div>
+              <div class="th-dt-row th-dt-no">
+                <span><strong>Intersection:</strong> L(G₁) ∩ L(G₂) = ∅?</span>
+                <span class="th-dt-badge no">✗ NO</span>
+                <span>Undecidable — testing if two CFLs share a string reduces to the Post Correspondence
+                  Problem.</span>
+              </div>
+              <div class="th-dt-row th-dt-no">
+                <span><strong>Regularity:</strong> Is L(G) regular?</span>
+                <span class="th-dt-badge no">✗ NO</span>
+                <span>Undecidable — cannot tell in general if a CFL is also a regular language.</span>
+              </div>
+            </div>
+            <div class="th-key-insight" style="margin-top:14px;">
+              <span class="th-ki-icon">💡</span>
+              <span>For <strong>DPDAs</strong> specifically: equivalence becomes decidable (Sénizergues, 2001 ACM Turing
+                Award result), but ambiguity and intersection emptiness remain undecidable even in this restricted
+                case.</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- #tab-theory -->
+
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TAB: REGULAR LANGUAGES                                               -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div id="tab-regular" class="tab-content">
+      <!-- This tab is now a sub-view of simulator; shown by regular sub-nav button -->
+      <div id="regular-bar">
+        <span class="example-bar-label">Regular Language:</span>
+        <button class="rl-btn active" data-rl="endsa">Ends in 'a'</button>
+        <button class="rl-btn" data-rl="evenlen">Even Length</button>
+        <button class="rl-btn" data-rl="contains">Contains 'ab'</button>
+        <button class="rl-btn" data-rl="nocons">No consec. a's</button>
+        <button class="rl-btn" data-rl="divtwo">Binary ÷ 2</button>
+        <button class="btn btn-ghost btn-xs" id="rl-back-to-pda" style="margin-left:auto;">← Back to PDAs</button>
+      </div>
+
+      <div id="regular-main">
+        <!-- Left info panel -->
+        <aside class="panel" id="regular-panel-info">
+          <div class="panel-hd">
+            <div class="dot" style="background:#39d353;box-shadow:0 0 8px #39d353;"></div>
+            <span style="font-size:12px;font-weight:600;color:#39d353;letter-spacing:1px;">REGULAR LANG</span>
+          </div>
+          <div class="panel-body">
+            <div class="info-card">
+              <h3 id="rl-name" style="color:#39d353;">Ends in 'a'</h3>
+              <div class="info-notation" id="rl-notation" style="color:#39d353;">L = { w ∈ {a,b}* | w ends with 'a' }
+              </div>
+              <div class="info-desc" id="rl-desc"></div>
+              <div class="rl-note-box" id="rl-pda-note"></div>
+            </div>
+            <div class="def-header-row">
+              <div class="section-label">Transition Function δ</div>
+              <button id="rl-btn-edit-in-builder" class="btn btn-ghost btn-xs"
+                style="color:var(--amber);border-color:var(--amber);font-size:10px;">
+                ✦ Edit in Builder
+              </button>
+            </div>
+            <table class="trans-table" id="rl-trans-table">
+              <thead>
+                <tr>
+                  <th colspan="3" class="th-input-group">δ( state, input, stack )</th>
+                  <th colspan="2" class="th-output-group">= ( state′, push )</th>
+                </tr>
+                <tr class="th-sub">
+                  <th>State</th>
+                  <th>Input</th>
+                  <th>Stack</th>
+                  <th>State′</th>
+                  <th>Push</th>
+                </tr>
+              </thead>
+              <tbody id="rl-trans-body"></tbody>
+            </table>
+            <div class="section-label" style="margin-top:12px;">Test Cases</div>
+            <div class="test-grid" id="rl-test-grid"></div>
+          </div>
+        </aside>
+
+        <!-- Centre canvas -->
+        <div id="rl-canvas-wrap">
+          <div id="rl-float-stack">
+            <div id="rl-float-stack-hd"><span>STACK</span><span id="rl-float-stack-badge"></span></div>
+            <div id="rl-float-stack-inner">
+              <div id="rl-float-stack-empty">— empty —</div>
+            </div>
+          </div>
+          <div id="rl-zoom-controls">
+            <button id="rl-btn-zoom-in" class="zoom-btn">+</button>
+            <span id="rl-zoom-pct" class="zoom-pct">100%</span>
+            <button id="rl-btn-zoom-out" class="zoom-btn">−</button>
+            <button id="rl-btn-zoom-reset" class="zoom-btn zoom-reset">⊡</button>
+          </div>
+          <div id="rl-diagram-area">
+            <canvas id="rl-main-canvas"></canvas>
+          </div>
+          <div id="rl-tape-section">
+            <div class="tape-label">INPUT TAPE</div>
+            <div id="rl-tape"></div>
+          </div>
+        </div>
+
+        <!-- Right sim panel -->
+        <aside class="panel" id="rl-panel-sim">
+          <div class="panel-hd">
+            <div class="dot" style="background:var(--amber);box-shadow:0 0 8px var(--amber);"></div>
+            Simulation
+          </div>
+          <div class="panel-body">
+            <div class="sim-input-row">
+              <input type="text" id="rl-input-str" placeholder="Type input string…" />
+            </div>
+            <button class="btn btn-cyan btn-full" id="rl-btn-load" style="margin-bottom:10px;">⟳ Load &amp;
+              Reset</button>
+            <div class="btn-row" style="margin-bottom:8px;">
+              <button class="btn btn-ghost" id="rl-btn-back" disabled>◀ Back</button>
+              <button class="btn btn-ghost" id="rl-btn-step" style="flex:1;">▶ Step</button>
+              <button class="btn btn-ghost btn-auto" id="rl-btn-auto" style="flex:1;">▶▶ Auto</button>
+              <button class="btn btn-ghost" id="rl-btn-reset">↺</button>
+            </div>
+            <div class="speed-row" style="margin-bottom:14px;">
+              <span class="speed-lbl">Speed</span>
+              <input type="range" id="rl-speed-slider" min="1" max="5" value="1" step="1" />
+              <span class="speed-val" id="rl-speed-label">1×</span>
+            </div>
+            <div id="rl-step-counter">Step <span id="rl-step-num">—</span></div>
+            <div id="rl-status-box" class="idle">
+              <span class="status-icon">◌</span>
+              <span id="rl-status-text">Load a string to begin</span>
+            </div>
+            <div class="section-label" style="margin-top:0;">Step Log</div>
+            <div id="rl-log">
+              <div class="log-row"><span class="log-msg" style="color:var(--text-dim);">Waiting…</span></div>
+            </div>
+            <div class="rl-fa-note">
+              <span class="rl-fa-tag">PDA acting as FA</span>
+              Stack stays idle (only $ ever present). This PDA recognises a <em>regular</em> language — finite automaton
+              power only.
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div><!-- #tab-regular -->
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TAB: EXAMPLES GALLERY                                                -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div id="tab-examples" class="tab-content">
+      <div class="content-page">
+        <div class="page-hero">
+          <div class="page-hero-tag">Automaton Gallery</div>
+          <h1 class="page-hero-title">Example PDAs</h1>
+          <p class="page-hero-sub">Each example is labelled <strong>DPDA</strong> or <strong>NPDA</strong>. Click
+            <em>Load in Simulator</em> to explore interactively.
+          </p>
+        </div>
+
+        <div class="type-legend">
+          <div class="type-legend-item">
+            <span class="pda-badge dpda">DPDA</span>
+            <span class="type-legend-desc">Deterministic — at most one applicable transition per configuration.</span>
+          </div>
+          <div class="type-legend-item">
+            <span class="pda-badge npda">NPDA</span>
+            <span class="type-legend-desc">Non-deterministic — multiple paths; accepts if any path accepts. DPDA ⊊
+              NPDA.</span>
+          </div>
+        </div>
+
+        <div class="gallery-grid">
+
+          <div class="gallery-card" style="--card-color:#00e5ff;">
+            <div class="gallery-card-header">
+              <div class="gallery-badge">COUNTING</div>
+              <span class="pda-badge dpda gallery-type-badge">DPDA</span>
+            </div>
+            <h2 class="gallery-title">aⁿbⁿ Language</h2>
+            <div class="gallery-notation">L = { aⁿbⁿ | n ≥ 1 }</div>
+            <p class="gallery-desc">The canonical counting CFL. Stack acts as a counter — push A per 'a', pop per 'b'.
+            </p>
+            <div class="gallery-type-note dpda-note">✓ DPDA: unique transition at every configuration.</div>
+            <div class="gallery-pills">
+              <span class="gpill accept">ab ✓</span><span class="gpill accept">aabb ✓</span>
+              <span class="gpill reject">aab ✗</span><span class="gpill reject">abb ✗</span>
+            </div>
+            <button class="btn btn-load-sim" data-ex="anbn">Load in Simulator →</button>
+          </div>
+
+          <div class="gallery-card" style="--card-color:#00ff88;">
+            <div class="gallery-card-header">
+              <div class="gallery-badge">COUNTING ×2</div>
+              <span class="pda-badge dpda gallery-type-badge">DPDA</span>
+            </div>
+            <h2 class="gallery-title">aⁿb²ⁿ Language</h2>
+            <div class="gallery-notation">L = { aⁿb²ⁿ | n ≥ 1 }</div>
+            <p class="gallery-desc">Push two markers per 'a', pop one per 'b'. Integer-ratio counting stays
+              deterministic.</p>
+            <div class="gallery-type-note dpda-note">✓ DPDA: pushing two symbols per step is still deterministic.</div>
+            <div class="gallery-pills">
+              <span class="gpill accept">abb ✓</span><span class="gpill accept">aabbbb ✓</span>
+              <span class="gpill reject">aabb ✗</span><span class="gpill reject">ab ✗</span>
+            </div>
+            <button class="btn btn-load-sim" data-ex="anb2n">Load in Simulator →</button>
+          </div>
+
+          <div class="gallery-card" style="--card-color:#ff6b6b;">
+            <div class="gallery-card-header">
+              <div class="gallery-badge">COUNTING ×3</div>
+              <span class="pda-badge dpda gallery-type-badge">DPDA</span>
+            </div>
+            <h2 class="gallery-title">aⁿb³ⁿ Language</h2>
+            <div class="gallery-notation">L = { aⁿb³ⁿ | n ≥ 1 }</div>
+            <p class="gallery-desc">Push three markers per 'a', pop one per 'b'. Shows arbitrary integer ratios are
+              expressible.</p>
+            <div class="gallery-type-note dpda-note">✓ DPDA: push count is fixed at creation time.</div>
+            <div class="gallery-pills">
+              <span class="gpill accept">abbb ✓</span><span class="gpill accept">aabbbbbb ✓</span>
+              <span class="gpill reject">abb ✗</span><span class="gpill reject">ab ✗</span>
+            </div>
+            <button class="btn btn-load-sim" data-ex="anb3n">Load in Simulator →</button>
+          </div>
+
+          <div class="gallery-card" style="--card-color:#ff9500;">
+            <div class="gallery-card-header">
+              <div class="gallery-badge">MIRRORING</div>
+              <span class="pda-badge npda gallery-type-badge">NPDA</span>
+            </div>
+            <h2 class="gallery-title">Even Palindromes</h2>
+            <div class="gallery-notation">L = { wwᴿ | w ∈ {a,b,c}⁺ }</div>
+            <p class="gallery-desc">Push first half, pop to verify mirror. The midpoint ε-transition is
+              non-deterministic — the PDA guesses the centre.</p>
+            <div class="gallery-type-note npda-note">⚡ NPDA required: midpoint guess is unavoidable. No DPDA exists
+              without a delimiter.</div>
+            <div class="gallery-pills">
+              <span class="gpill accept">abba ✓</span><span class="gpill accept">aa ✓</span>
+              <span class="gpill reject">abab ✗</span>
+            </div>
+            <button class="btn btn-load-sim" data-ex="palindrome" data-variant="even">Load in Simulator →</button>
+          </div>
+
+          <div class="gallery-card" style="--card-color:#bf5af2;">
+            <div class="gallery-card-header">
+              <div class="gallery-badge">MIRRORING</div>
+              <span class="pda-badge npda gallery-type-badge">NPDA</span>
+            </div>
+            <h2 class="gallery-title">Odd Palindromes</h2>
+            <div class="gallery-notation">L = { wxwᴿ | x ∈ {a,b,c} }</div>
+            <p class="gallery-desc">Palindromes with a free centre character. Requires non-determinism for both midpoint
+              and centre symbol.</p>
+            <div class="gallery-type-note npda-note">⚡ NPDA required: same non-determinism as even palindromes.</div>
+            <div class="gallery-pills">
+              <span class="gpill accept">aba ✓</span><span class="gpill accept">abcba ✓</span>
+              <span class="gpill reject">aab ✗</span>
+            </div>
+            <button class="btn btn-load-sim" data-ex="palindrome" data-variant="odd">Load in Simulator →</button>
+          </div>
+
+          <div class="gallery-card" style="--card-color:#ff3860;">
+            <div class="gallery-card-header">
+              <div class="gallery-badge">DPDA FAILURE</div>
+              <span class="pda-badge npda gallery-type-badge">NPDA</span>
+            </div>
+            <h2 class="gallery-title">Ambiguous Grammar</h2>
+            <div class="gallery-notation">L = { aⁿbᵐ | n≠m }</div>
+            <p class="gallery-desc">Count of a's differs from count of b's. Must branch non-deterministically — no
+              deterministic single-path solution.</p>
+            <div class="gallery-type-note npda-note">⚡ DPDA fails: "more a's" and "more b's" branches must be explored
+              simultaneously.</div>
+            <div class="gallery-pills">
+              <span class="gpill accept">aab ✓</span><span class="gpill accept">abb ✓</span>
+              <span class="gpill reject">ab ✗</span><span class="gpill reject">aabb ✗</span>
+            </div>
+            <button class="btn btn-load-sim" data-ex="ambiguous">Load in Simulator →</button>
+          </div>
+
+          <div class="gallery-card" style="--card-color:#c0a0ff;">
+            <div class="gallery-card-header">
+              <div class="gallery-badge">NESTING</div>
+              <span class="pda-badge dpda gallery-type-badge">DPDA</span>
+            </div>
+            <h2 class="gallery-title">Balanced Parentheses</h2>
+            <div class="gallery-notation">L = { w ∈ {(,)}* | balanced }</div>
+            <p class="gallery-desc">Type real parentheses ( ). Each '(' pushes a marker; each ')' pops one. Accepts when
+              the stack is empty.</p>
+            <div class="gallery-type-note dpda-note">✓ DPDA: ( and ) have unique, non-overlapping stack operations.
+            </div>
+            <div class="gallery-pills">
+              <span class="gpill accept">() ✓</span><span class="gpill accept">(()) ✓</span>
+              <span class="gpill accept">()() ✓</span><span class="gpill reject">)( ✗</span>
+            </div>
+            <button class="btn btn-load-sim" data-ex="brackets">Load in Simulator →</button>
+          </div>
+
+          <div class="gallery-card" style="--card-color:#bf5af2;">
+            <div class="gallery-card-header">
+              <div class="gallery-badge">CUSTOM</div>
+              <div class="gallery-color-dot" style="background:#bf5af2;"></div>
+            </div>
+            <h2 class="gallery-title">Custom PDA</h2>
+            <div class="gallery-notation">User-defined states &amp; transitions</div>
+            <p class="gallery-desc">Build your own PDA in the Builder tab. The type (DPDA/NPDA) is auto-detected from
+              your transitions.</p>
+            <div class="gallery-pills">
+              <span class="gpill accept">Any CFL ✓</span>
+            </div>
+            <button class="btn btn-load-sim" data-ex="custom">Open Builder →</button>
+          </div>
+
+        </div>
+
+        <!-- ── Regular Languages sub-section ── -->
+        <div class="page-hero" style="margin-top:48px;margin-bottom:24px;">
+          <div class="page-hero-tag">PDA ≡ FA</div>
+          <h2 class="page-hero-title" style="font-size:28px;">Regular Languages</h2>
+          <p class="page-hero-sub">A PDA can also recognise <strong>regular languages</strong> — simply ignore the
+            stack. These are DFA-equivalent examples shown as PDAs.</p>
+        </div>
+        <div class="type-legend" style="margin-bottom:20px;">
+          <div class="type-legend-item">
+            <span class="pda-badge"
+              style="background:rgba(57,211,83,.15);color:#39d353;border-color:rgba(57,211,83,.3);">REG</span>
+            <span class="type-legend-desc">Regular — stack stays idle throughout. Every regular language is also
+              context-free.</span>
+          </div>
+        </div>
+        <div class="gallery-grid">
+
+          <div class="gallery-card" style="--card-color:#39d353;">
+            <div class="gallery-card-header">
+              <div class="gallery-badge" style="color:#39d353;">SUFFIX</div>
+              <span class="pda-badge"
+                style="background:rgba(57,211,83,.12);color:#39d353;border:1px solid rgba(57,211,83,.3);font-size:9px;padding:2px 8px;">REG</span>
+            </div>
+            <h2 class="gallery-title">Ends in 'a'</h2>
+            <div class="gallery-notation">L = { w ∈ {a,b}* | w ends with a }</div>
+            <p class="gallery-desc">2-state DFA pattern — track the most recent symbol. Stack never used.</p>
+            <div class="gallery-type-note" style="background:rgba(57,211,83,.07);border-color:rgba(57,211,83,.2);color:#39d353;">Ω Regular — finite automaton power only. No stack needed.</div>
+            <div class="gallery-pills">
+              <span class="gpill accept">a ✓</span><span class="gpill accept">ba ✓</span>
+              <span class="gpill reject">ab ✗</span><span class="gpill reject">b ✗</span>
+            </div>
+            <button class="btn btn-load-rl" data-rl="endsa">⬡ Load in Regular Sim →</button>
+          </div>
+
+          <div class="gallery-card" style="--card-color:#39d353;">
+            <div class="gallery-card-header">
+              <div class="gallery-badge" style="color:#39d353;">PARITY</div>
+              <span class="pda-badge"
+                style="background:rgba(57,211,83,.12);color:#39d353;border:1px solid rgba(57,211,83,.3);font-size:9px;padding:2px 8px;">REG</span>
+            </div>
+            <h2 class="gallery-title">Even Length</h2>
+            <div class="gallery-notation">L = { w ∈ {a,b}* | |w| is even }</div>
+            <p class="gallery-desc">Toggle state per symbol — parity tracking needs no stack whatsoever.</p>
+            <div class="gallery-type-note" style="background:rgba(57,211,83,.07);border-color:rgba(57,211,83,.2);color:#39d353;">Ω Regular — parity is a property of the last symbol count. DFA only.</div>
+            <div class="gallery-pills">
+              <span class="gpill accept">ε ✓</span><span class="gpill accept">ab ✓</span>
+              <span class="gpill reject">a ✗</span><span class="gpill reject">aba ✗</span>
+            </div>
+            <button class="btn btn-load-rl" data-rl="evenlen">⬡ Load in Regular Sim →</button>
+          </div>
+
+          <div class="gallery-card" style="--card-color:#39d353;">
+            <div class="gallery-card-header">
+              <div class="gallery-badge" style="color:#39d353;">SUBSTRING</div>
+              <span class="pda-badge"
+                style="background:rgba(57,211,83,.12);color:#39d353;border:1px solid rgba(57,211,83,.3);font-size:9px;padding:2px 8px;">REG</span>
+            </div>
+            <h2 class="gallery-title">Contains 'ab'</h2>
+            <div class="gallery-notation">L = { w ∈ {a,b}* | w contains "ab" }</div>
+            <p class="gallery-desc">3-state DFA: not-seen-a → saw-a → found-ab. Once found, stay accepting.</p>
+            <div class="gallery-type-note" style="background:rgba(57,211,83,.07);border-color:rgba(57,211,83,.2);color:#39d353;">Ω Regular — substring matching needs only finite memory.</div>
+            <div class="gallery-pills">
+              <span class="gpill accept">ab ✓</span><span class="gpill accept">aab ✓</span>
+              <span class="gpill reject">ba ✗</span><span class="gpill reject">b ✗</span>
+            </div>
+            <button class="btn btn-load-rl" data-rl="contains">⬡ Load in Regular Sim →</button>
+          </div>
+
+          <div class="gallery-card" style="--card-color:#39d353;">
+            <div class="gallery-card-header">
+              <div class="gallery-badge" style="color:#39d353;">AVOIDANCE</div>
+              <span class="pda-badge"
+                style="background:rgba(57,211,83,.12);color:#39d353;border:1px solid rgba(57,211,83,.3);font-size:9px;padding:2px 8px;">REG</span>
+            </div>
+            <h2 class="gallery-title">No Consecutive a's</h2>
+            <div class="gallery-notation">L = { w ∈ {a,b}* | w has no "aa" }</div>
+            <p class="gallery-desc">3-state DFA with a dead (trap) state for the forbidden pattern "aa".</p>
+            <div class="gallery-type-note" style="background:rgba(57,211,83,.07);border-color:rgba(57,211,83,.2);color:#39d353;">Ω Regular — pattern avoidance with fixed window is always regular.</div>
+            <div class="gallery-pills">
+              <span class="gpill accept">aba ✓</span><span class="gpill accept">b ✓</span>
+              <span class="gpill reject">aa ✗</span><span class="gpill reject">baa ✗</span>
+            </div>
+            <button class="btn btn-load-rl" data-rl="nocons">⬡ Load in Regular Sim →</button>
+          </div>
+
+          <div class="gallery-card" style="--card-color:#39d353;">
+            <div class="gallery-card-header">
+              <div class="gallery-badge" style="color:#39d353;">ARITHMETIC</div>
+              <span class="pda-badge"
+                style="background:rgba(57,211,83,.12);color:#39d353;border:1px solid rgba(57,211,83,.3);font-size:9px;padding:2px 8px;">REG</span>
+            </div>
+            <h2 class="gallery-title">Binary ÷ 2</h2>
+            <div class="gallery-notation">L = { w ∈ {0,1}* | w mod 2 = 0 }</div>
+            <p class="gallery-desc">Divisibility by 2 = last bit is 0. Elegantly captured by a 2-state DFA.</p>
+            <div class="gallery-type-note" style="background:rgba(57,211,83,.07);border-color:rgba(57,211,83,.2);color:#39d353;">Ω Regular — divisibility by 2 depends only on the last symbol.</div>
+            <div class="gallery-pills">
+              <span class="gpill accept">10 ✓</span><span class="gpill accept">100 ✓</span>
+              <span class="gpill reject">1 ✗</span><span class="gpill reject">11 ✗</span>
+            </div>
+            <button class="btn btn-load-rl" data-rl="divtwo">⬡ Load in Regular Sim →</button>
+          </div>
+
+        </div>
+      </div>
+    </div><!-- #tab-examples -->
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TAB: QUIZ                                                             -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div id="tab-quiz" class="tab-content">
+      <div class="quiz-page">
+
+        <div class="quiz-header">
+          <div class="quiz-header-left">
+            <div class="quiz-title-tag">Knowledge Check</div>
+            <h1 class="quiz-title">PDA Quiz</h1>
+            <p class="quiz-subtitle">12-question pool · shuffled each time · instant feedback · review panel</p>
+            <!-- Question count selector -->
+            <div class="quiz-count-row">
+              <span class="quiz-count-lbl">Questions:</span>
+              <button class="quiz-count-btn active" data-count="8">8 <span class="qcb-sub">Quick</span></button>
+              <button class="quiz-count-btn" data-count="10">10 <span class="qcb-sub">Standard</span></button>
+              <button class="quiz-count-btn" data-count="12">12 <span class="qcb-sub">Full</span></button>
+            </div>
+          </div>
+          <div class="quiz-scoreboard">
+            <div class="quiz-sb-item">
+              <div class="quiz-sb-num" id="quiz-correct">0</div>
+              <div class="quiz-sb-lbl">correct</div>
+            </div>
+            <div class="quiz-sb-div"></div>
+            <div class="quiz-sb-item">
+              <div class="quiz-sb-num" id="quiz-wrong-count">0</div>
+              <div class="quiz-sb-lbl">wrong</div>
+            </div>
+            <div class="quiz-sb-div"></div>
+            <div class="quiz-sb-item">
+              <div class="quiz-sb-num" id="quiz-streak">0</div>
+              <div class="quiz-sb-lbl">streak 🔥</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-progress-wrap">
+          <div class="quiz-progress-bar" id="quiz-progress-bar"></div>
+          <div class="quiz-progress-pills" id="quiz-progress-pills"></div>
+        </div>
+
+        <div class="quiz-arena" id="quiz-arena"></div>
+
+        <div class="quiz-footer" id="quiz-footer" style="display:none;">
+          <button class="btn btn-cyan quiz-restart-btn" id="quiz-restart-btn">↺ New Round</button>
+          <button class="btn btn-ghost quiz-review-btn" id="quiz-review-btn">📋 Review Mistakes</button>
+        </div>
+
+      </div>
+    </div><!-- #tab-quiz -->
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TAB: GAMES                                                            -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div id="tab-games" class="tab-content">
+
+      <!-- Rules modal -->
+      <div id="gm-modal">
+        <div class="gm-modal-box">
+          <button id="gm-modal-close">✕</button>
+          <div id="gm-modal-title"></div>
+          <div id="gm-modal-body"></div>
+          <button class="gm-modal-play-btn" onclick="document.getElementById('gm-modal').classList.remove('open')">Initialize</button>
+        </div>
+      </div>
+
+      <button id="gm-back-btn" title="Return to Laboratory">⏏</button>
+
+      <!-- Lobby -->
+      <div id="gm-lobby">
+        <div class="gm-lobby-header">
+          <div class="gm-lobby-tag">[CLASSIFIED]</div>
+          <h1 class="gm-lobby-title">Dark Laboratory</h1>
+          <p class="gm-lobby-sub">Explore experimental Pushdown Automata simulations</p>
+        </div>
+
+        <div class="gm-cards-grid">
+
+          <div class="gm-card" data-game="submarine" style="--card-color:#39ff14">
+            <span class="gm-card-emoji">🤿</span>
+            <div class="gm-card-tag">aⁿbⁿ DEPTH LOG</div>
+            <div class="gm-card-title">Submarine Exploration</div>
+            <div class="gm-card-desc">Dive into the deep sea. 'a' adds weight to dive, 'b' drops weight to surface. Avoid crushing pressure.</div>
+            <div class="gm-card-footer">
+              <span class="gm-card-cta">▶ Dive →</span>
+              <button class="gm-rules-btn" data-game="submarine">? Briefing</button>
+            </div>
+          </div>
+
+          <div class="gm-card" data-game="blackhole" style="--card-color:#ff5f1f">
+            <span class="gm-card-emoji">🚀</span>
+            <div class="gm-card-tag">PALINDROME wwᴿ</div>
+            <div class="gm-card-title">Black Hole Voyage</div>
+            <div class="gm-card-desc">Navigate the Event Horizon. A successful match lets you warp escape, failure pulls you into the singularity.</div>
+            <div class="gm-card-footer">
+              <span class="gm-card-cta">▶ Launch →</span>
+              <button class="gm-rules-btn" data-game="blackhole">? Briefing</button>
+            </div>
+          </div>
+
+          <div class="gm-card" data-game="ghost_vision" style="--card-color:#7b2cbf">
+            <span class="gm-card-emoji">🧠</span>
+            <div class="gm-card-tag">NPDA VISUALIZATION</div>
+            <div class="gm-card-title">NPDA Ghost Vision</div>
+            <div class="gm-card-desc">High-tech visualization of non-deterministic branching. Watch data ghosts process multiple streams in parallel.</div>
+            <div class="gm-card-footer">
+              <span class="gm-card-cta">▶ Initialize →</span>
+              <button class="gm-rules-btn" data-game="ghost_vision">? Briefing</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Game Arena (dynamically filled) -->
+      <div id="gm-arena"></div>
+
+    </div><!-- #tab-games -->
+
+  </div><!-- #app -->
+
+  <script src="js/pda.js"></script>
+  <script src="js/canvas.js"></script>
+  <script src="js/examples.js"></script>
+  <script src="js/theory.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/games.js"></script>
+</body>
+
+</html>
